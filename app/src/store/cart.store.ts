@@ -1,5 +1,5 @@
 import {create} from 'zustand';
-import { CartCustomization, CartItem, CartStore } from '../../type';
+import { CartCustomization, CartItemType, CartStore } from '../../type';
 
 function areCustomizationsEqual(
      a: CartCustomization[] = [],
@@ -15,7 +15,7 @@ function areCustomizationsEqual(
 
 export const useCartStore = create<CartStore>((set,get) => ({
     items:[],
-    addItem: (item: Omit<CartItem, "quantity">) => {
+    addItem: (item: Omit<CartItemType, "quantity">) => {
         const customizations = item.customizations ?? []
 
         const existing = get().items.find(i => i.id === item.id && 

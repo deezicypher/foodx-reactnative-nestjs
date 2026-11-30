@@ -15,11 +15,12 @@ const CustomHeader = ({title}:CustomHeaderProps) => {
                 />
             </TouchableOpacity>
                 {title && 
-                    <Text className='base-semibold text-dark-100'>{title}</Text>
+                    <Text className='text-lg font-quicksand-semibold text-dark-100'>{title}</Text>
                 }
 
-                <Image source={images.search} className='size-5' resizeMode='contain'/>
-        
+                <TouchableOpacity onPress={() => router.push('/(tabs)/search')}>
+                <Image  source={images.search} className='size-5' resizeMode='contain'/>
+                </TouchableOpacity>
         </View>
     )
 }

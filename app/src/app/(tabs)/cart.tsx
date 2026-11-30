@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { PaymentInfoStripeProps } from '../../../type';
 import cn from 'clsx'
 import CustomButton from '@/components/CustomButton';
+import CartItem from '@/components/CartItem';
 
 const PaymentInfoStripe = ({label, value, labelStyle, valueStyle}: PaymentInfoStripeProps) => (
   <View className='flex justify-between items-center flex-row my-1'>
@@ -28,7 +29,7 @@ const Cart = () => {
     <SafeAreaView className='bg-white h-full'>
       <FlatList 
         data={items}
-        renderItem={({item}) => <Text>Cart Item</Text>}
+        renderItem={({item}) => <CartItem item={item} />}
         keyExtractor={(item) => item.id}
         contentContainerClassName='pb-26 px-5 pt-5'
         ListHeaderComponent={() => <CustomHeader title='Your Cart' />}
