@@ -1,8 +1,11 @@
 import React from 'react'
 import { Image, Platform, Text, TouchableOpacity, View } from 'react-native'
 import { MenuItem } from '../../type'
+import { useCartStore } from '@/store/cart.store'
 
-const MenuCard = ({item:{image_url, name, price}}:{item: MenuItem}) => {
+const MenuCard = ({item:{id,image_url, name, price}}:{item: MenuItem}) => {
+    const {addItem} = useCartStore();
+
   return (
     <TouchableOpacity 
     className='relative  flex items-center justify-end bg-white shadow-md shadow-black/10 rounded-3xl'
@@ -19,7 +22,7 @@ const MenuCard = ({item:{image_url, name, price}}:{item: MenuItem}) => {
             From ${price}
         </Text>
         <TouchableOpacity>
-            <Text className='text-base font-quicksand-bold text-primary'>Add to Cart +</Text>
+            <Text onPress={() => addItem({id,name,price,image_url})} className='text-base font-quicksand-bold text-primary'>Add to Cart +</Text>
         </TouchableOpacity>
         </View>
     </TouchableOpacity>

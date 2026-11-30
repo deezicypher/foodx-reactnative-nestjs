@@ -1,8 +1,12 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native'
 import { images } from '../../constants'
+import { useStore } from 'zustand'
+import { useCartStore } from '@/store/cart.store';
 
 const CartButton = () => {
-    const totalItems = 10;
+    const { getTotalItems } = useCartStore();
+    const totalItems = getTotalItems();
+    
   return (
     <TouchableOpacity className='bg-red-600 flex items-center justify-center size-10 rounded-full'>
         <Image source={images.bag} className='size-5' resizeMode='contain' />
