@@ -49,7 +49,7 @@ export class MenuService {
   }
 
   findOne(id: string) {
-    return this.menuRepo.findOne({ where: { id } });
+    return this.menuRepo.findOne({ where: { id },relations:{category:true,customization:true} });
   }
 
   update(id: string, dto: UpdateMenuDto) {

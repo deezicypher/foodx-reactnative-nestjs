@@ -20,10 +20,10 @@ const PaymentInfoStripe = ({label, value, labelStyle, valueStyle}: PaymentInfoSt
 )
 
 const Cart = () => {
-  const {items, getTotalItems, getTotalPrice} = useCartStore();
+  const {items, } = useCartStore();
 
-  const totalItems = getTotalItems();
-  const totalPrice = getTotalPrice();
+  const totalItems = useCartStore((state) => state.getTotalItems());
+  const totalPrice = useCartStore((state) => state.getTotalPrice());
 
   return (
     <SafeAreaView className='bg-white h-full'>

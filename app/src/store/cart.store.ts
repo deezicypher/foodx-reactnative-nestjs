@@ -16,39 +16,45 @@ function areCustomizationsEqual(
 export const useCartStore = create<CartStore>((set,get) => ({
     items:[],
     addItem: (item: Omit<CartItemType, "quantity">) => {
-        const customizations = item.customizations ?? []
+        
+        const normalizedItem = { ...item, price: Number(item.price) };
+        const customizations = (item.customization ?? []).map(customization => ({
+            ...customization,
+            price: Number(customization.price),
+        }));
 
-        const existing = get().items.find(i => i.id === item.id && 
-           areCustomizationsEqual(i.customizations ?? [],customizations)
-        )
+        const existing = get().items.find(i => i.id === normalizedItem.id && 
+           areCustomizationsEqual(i.customization ?? [],customizations)
+        ) 
 
         if(existing){
             set({
-                items: get().items.map(i => i.id === item.id && 
-                    areCustomizationsEqual(i.customizations ?? [],customizations) ? 
+                items: get().items.map(i => i.id === normalizedItem.id && 
+                    areCustomizationsEqual(i.customization ?? [],customizations) ? 
                     {...i, quantity : i.quantity + 1} : i
                 )
             })
         }else{
             set({
-                items: [...get().items, {...item, quantity: 1, customizations}]
+                items: [...get().items, {...normalizedItem, quantity: 1, customization: customizations}]
             })
-        }
+        }  
 
+        
     },
 
-    removeItem: (id, customizations =[]) => {
+    removeItem: (id, customization =[]) => {
         set({
-            items: get().items.filter(i => !(i.id === id && areCustomizationsEqual(i.customizations ?? [], customizations)))
+            items: get().items.filter(i => !(i.id === id && areCustomizationsEqual(i.customization ?? [], customization)))
         })
     },
 
-    increaseQty: (id, customizations = []) => {
+    increaseQty: (id, customization = []) => {
         set(
             {
                 items: get().items.map(i => i.id === id 
                     &&
-                    areCustomizationsEqual(i.customizations ?? [], customizations) ?
+                    areCustomizationsEqual(i.customization ?? [], customization) ?
                     {...i, quantity: i.quantity + 1}
                     : i
                 )
@@ -56,15 +62,41 @@ export const useCartStore = create<CartStore>((set,get) => ({
         )
     },
 
-    decreaseQty: (id, customizations = []) => {
+    decreaseQty: (id, customization = []) => {
         set({
             items: get().items.map(i => i.id === id && 
-                areCustomizationsEqual(i.customizations??[],customizations) ?
+                areCustomizationsEqual(i.customization??[],customization) ?
                 {...i,quantity:i.quantity - 1}
-                : i
+                : i 
             ).filter(i => i.quantity > 0)
         })
     },
+    addCustomization: (id:string, customization:CartCustomization) => {
+        const normalizedCustomization = {
+            ...customization,
+            price: Number(customization.price),
+        };
+        const existingItem = get().items.some(cartItem => cartItem.id === id && cartItem.customization?.some(cust => cust.id === customization.id))
+        
+        if(existingItem) {
+            set({
+                items: get().items.map(i => i.id === id ?
+                    {...i, customization: i.customization?.filter(cust => cust.id !== customization.id)} :
+                    i
+                )
+            })  
+
+        } else {
+        set({
+            items: get().items.map(i => i.id === id ?
+                {...i, customization: [...(i.customization ?? []), normalizedCustomization]} :
+                i)
+        })
+         
+    }
+    },
+
+
 
     clearCart: () => set({items: []}),
 
@@ -72,10 +104,10 @@ export const useCartStore = create<CartStore>((set,get) => ({
 
     getTotalPrice: () => 
         get().items.reduce((total,item) => {
-            const base = item.price;
-            const customPrice = item.customizations?.reduce(
+            const base = Number(item.price);
+            const customPrice = item.customization?.reduce(
                 (s: number,c: CartCustomization) => 
-                    s + c.price
+                    s + Number(c.price)
                 , 0
             ) ?? 0;
 

@@ -23,7 +23,7 @@ const CartItem = ({item}:{item:CartItemType}) => {
 
                     <View className='flex flex-row items-center gap-x-4 mt-2'>
                         <TouchableOpacity
-                            onPress={() => decreaseQty(item.id,item.customizations!)}
+                            onPress={() => decreaseQty(item.id,item.customization!)}
                             className='flex flex-row items-center justify-center size-5 bg-primary/10 rounded-md'
                         >
                             <Image 
@@ -36,7 +36,7 @@ const CartItem = ({item}:{item:CartItemType}) => {
                         </TouchableOpacity>
                         <Text className='text-lg font-quicksand-bold text-dark-100'>{item.quantity}</Text>
 
-                        <TouchableOpacity onPress={() => increaseQty(item.id,item.customizations!)}
+                        <TouchableOpacity onPress={() => increaseQty(item.id,item.customization!)}
                         className='flex flex-row items-center justify-center size-5 bg-primary/10 rounded-md'
                         >
                             <Image 
@@ -50,7 +50,7 @@ const CartItem = ({item}:{item:CartItemType}) => {
                 </View>
             </View>
 
-            <TouchableOpacity onPress={() => removeItem(item.id, item.customizations!)}
+            <TouchableOpacity onPress={() => removeItem(item.id, item.customization!)}
                 className='flex items-center justify-center'
                 >
                     <Image source={images.trash} className='size-5' resizeMode='contain' />

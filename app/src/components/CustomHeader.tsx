@@ -11,7 +11,7 @@ const CustomHeader = ({title}:CustomHeaderProps) => {
             <TouchableOpacity onPress={() => router.back()}>
                 <Image 
                     source={images.arrowBack}
-                    className="size-5"
+                    className="size-8"
                 />
             </TouchableOpacity>
                 {title && 
@@ -19,7 +19,7 @@ const CustomHeader = ({title}:CustomHeaderProps) => {
                 }
 
                 <TouchableOpacity onPress={() => router.push('/(tabs)/search')}>
-                <Image  source={images.search} className='size-5' resizeMode='contain'/>
+                <Image  source={images.search} className='size-8' resizeMode='contain'/>
                 </TouchableOpacity>
         </View>
     )

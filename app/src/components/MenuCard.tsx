@@ -2,12 +2,16 @@ import React from 'react'
 import { Image, Platform, Text, TouchableOpacity, View } from 'react-native'
 import { MenuItem } from '../../type'
 import { useCartStore } from '@/store/cart.store'
+import { useRouter } from 'expo-router'
 
 const MenuCard = ({item:{id,image_url, name, price}}:{item: MenuItem}) => {
     const {addItem} = useCartStore();
+    const router = useRouter();
+    
 
   return (
     <TouchableOpacity 
+    onPress={() => router.push({pathname:'/menu/[id]',params:{id}})}
     className='relative  flex items-center justify-end bg-white shadow-md shadow-black/10 rounded-3xl'
     style={Platform.OS === 'android' ? {elevation:10, shadowColor: "#878787"}:{}}
     >
