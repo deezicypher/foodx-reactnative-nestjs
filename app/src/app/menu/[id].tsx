@@ -157,10 +157,6 @@ const Menu = () => {
 
 
                 <View className="mt-6">
-                    <Text className="text-xl font-quicksand-bold text-dark-100">
-                        Toppings
-                    </Text>
-
                     <View className="flex flex-row justify-center items-center">
                         <FlatList
                             data={data?.customization}
@@ -204,6 +200,14 @@ const Menu = () => {
                                 />
                             </TouchableOpacity>
                             </View>
+                            {items.some(cartItem => cartItem.id === data?.id ) ? (
+                                <TouchableOpacity onPress={() => router.push('/cart')} className="flex flex-row items-center bg-primary rounded-full p-5">
+                                <Text className="text-lg font-quicksand-bold text-white ml-2">
+                                    Go to Cart -
+                                    ${Number(totalPrice).toFixed(2)}
+                                </Text>
+                            </TouchableOpacity>
+                            ) : (
                             <TouchableOpacity onPress={() => addItemFunc(data)} className="flex flex-row items-center bg-primary rounded-full p-5">
                                 <Image source={images.bag} className="size-5" resizeMode="contain" />
                                 <Text className="text-lg font-quicksand-bold text-white ml-2">
@@ -211,6 +215,7 @@ const Menu = () => {
                                     ${Number(totalPrice).toFixed(2)}
                                 </Text>
                             </TouchableOpacity>
+                            )}
                             </View>
 
                             
