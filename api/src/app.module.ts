@@ -14,6 +14,8 @@ import { MailModule } from './mail/mail.module';
 import { CategoriesModule } from './categories/categories.module';
 import { MenuModule } from './menu/menu.module';
 import { CustomizationsModule } from './customizations/customizations.module';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -62,6 +64,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     CustomizationsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    }
+  ],
 })
 export class AppModule {}
