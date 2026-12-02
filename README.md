@@ -202,3 +202,4 @@ The repository includes catalog discovery, menu customization, cart state, and a
 - **Explicit data boundaries:** validated request DTOs and profile responses limited to public user fields.
 - **Maintainable backend structure:** NestJS modules, TypeORM entities, migrations, seed data, and focused service tests.
 - **Thoughtful client behavior:** secure token storage, coordinated refresh requests, typed form schemas, and centralized auth/cart state.
+ 
