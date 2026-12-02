@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { User } from '../../type';
 import api, { setAuthExpiredHandler } from '@/services/api';
-import { getAccessToken, getRefreshToken } from '@/libs/auth-storage';
+import { clearTokens, getAccessToken, getRefreshToken } from '@/libs/auth-storage';
 
 type AuthState = {
     isAuthenticated: boolean;
@@ -13,6 +13,8 @@ type AuthState = {
     setLoading: (isLoading: boolean) => void;
 
     fetchAuthenticatedUser: () => Promise<void>;
+
+    logout: () => Promise<void>;
     
 }
 
@@ -46,7 +48,20 @@ const useAuthStore = create<AuthState>((set) => ({
     } finally {
         set({isLoading:false})
     }
+},
+
+logout: async () => {
+    try {
+        const refreshToken = await getRefreshToken();
+        if (refreshToken) {
+            await api.post('auth/logout', { refreshToken });
+        }
+    } finally {
+        await clearTokens();
+        set({user:null, isAuthenticated:false})
+    }
 }
+  
 
 
 

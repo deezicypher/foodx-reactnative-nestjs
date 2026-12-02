@@ -180,6 +180,20 @@ export class AuthService {
             storedToken.familyId, storedToken.familyExpiresAt)
     }
 
+    async logout(userId: string, refreshToken: string): Promise<{ msg: string }> {
+        const tokenHash = this.hashRefreshToken(refreshToken);
+        const storedToken = await this.refreshTokRepo.findOneBy({
+            tokenHash,
+            userId,
+        });
+
+        if (storedToken) {
+            await this.revokeFamilyToken(storedToken.familyId);
+        }
+
+        return { msg: 'Logged out successfully' };
+    }
+
     async issueChallenge(
         userId: string,
         purpose: VerificationPurpose,
@@ -530,6 +544,5 @@ export class AuthService {
 
         return { msg: 'Password reset successfully' };
     }
-
 
 }

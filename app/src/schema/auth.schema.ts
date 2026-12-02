@@ -19,10 +19,9 @@ export const signupSchema = z.object({
     .min(1, 'Please enter your name'),
 
     email: z
-    .string()
-    .trim()
-    .email('Enter a valid email address'),
-
+    .email('Enter a valid email address')
+    .trim(),
+    
     password: z
     .string()
     .min(6, 'Password must be at least 8 characters')
@@ -40,6 +39,29 @@ export const signupSchema = z.object({
 .refine(data => data.password === data.confirmPassword, {
     message: "Password do not match",
     path: ['confirmPassword']
+})
+
+export const updateProfileSchema = z.object({
+    name: z
+    .string()
+    .trim()
+    .min(1, 'Please enter your name'),
+
+    email: z
+    .email('Enter a valid email address')
+    .trim(),
+
+    phone: z
+    .string()
+    .optional(),
+
+    address1: z
+    .string()
+    .optional(),
+    
+    address2: z
+    .string()
+    .optional()
 })
 
 export type SigninForm = z.infer<typeof signinSchema>;

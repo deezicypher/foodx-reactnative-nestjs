@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { AuthService } from './auth.service';
 import { User } from '../users/entities/user.entity';
 import { VerificationPurpose } from './entities/email-verification-challenge.entity';
@@ -28,6 +29,7 @@ describe('AuthService', () => {
     };
     const challengeRepo = {
       createQueryBuilder: jest.fn(() => challengeQuery),
+      findOne: jest.fn().mockResolvedValue(null),
       create: jest.fn((entity: unknown) => entity),
       save: jest.fn(async (entity: unknown) => entity),
     };
@@ -43,15 +45,17 @@ describe('AuthService', () => {
       ),
     };
     const configService = { get: jest.fn(() => 'test-secret') };
-    const emailQueue = { add: jest.fn().mockResolvedValue(undefined) };
+    const mailProducer = {
+      sendVerificationCode: jest.fn().mockResolvedValue(undefined),
+    };
     const service = new AuthService(
       configService as never,
       {} as never,
       {} as never,
       {} as never,
       {} as never,
-      emailQueue as never,
       dataSource as never,
+      mailProducer as never,
     );
 
     await service.issueChallenge(
@@ -64,17 +68,17 @@ describe('AuthService', () => {
     expect(user.pendingEmail).toBe('new@example.com');
     expect(userRepo.save).toHaveBeenCalledWith(user);
     expect(challengeQuery.where).toHaveBeenCalledWith(
-      '"userId" = :userId',
+      'userId = :userId',
       { userId: user.id },
     );
     expect(challengeQuery.andWhere).toHaveBeenNthCalledWith(
       1,
-      '"purpose" = :purpose',
+      'purpose = :purpose',
       { purpose: VerificationPurpose.EMAIL_CHANGE },
     );
     expect(challengeQuery.andWhere).toHaveBeenNthCalledWith(
       2,
-      '"consumedAt" IS NULL',
+      'consumedAt IS NULL',
     );
     expect(challengeQuery.set).toHaveBeenCalledWith(
       expect.objectContaining({ consumedAt: expect.any(Date) }),
@@ -87,10 +91,63 @@ describe('AuthService', () => {
         consumedAt: null,
       }),
     );
-    expect(emailQueue.add).toHaveBeenCalledWith(
-      'verify-email',
-      expect.objectContaining({ email: 'new@example.com' }),
-      expect.any(Object),
+    expect(mailProducer.sendVerificationCode).toHaveBeenCalledWith(
+      'new@example.com',
+      user.name,
+      expect.any(String),
+      VerificationPurpose.EMAIL_CHANGE,
+      expect.any(String),
     );
+  });
+
+  it('revokes the refresh-token family belonging to the authenticated user', async () => {
+    const storedToken = { familyId: 'family-1' };
+    const refreshTokRepo = {
+      findOneBy: jest.fn().mockResolvedValue(storedToken),
+      update: jest.fn().mockResolvedValue({ affected: 2 }),
+    };
+    const service = new AuthService(
+      {} as never,
+      {} as never,
+      refreshTokRepo as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+
+    await expect(service.logout('user-1', 'refresh-token')).resolves.toEqual({
+      msg: 'Logged out successfully',
+    });
+    expect(refreshTokRepo.findOneBy).toHaveBeenCalledWith({
+      tokenHash:
+        createHash('sha256').update('refresh-token').digest('hex'),
+      userId: 'user-1',
+    });
+    expect(refreshTokRepo.update).toHaveBeenCalledWith(
+      { familyId: storedToken.familyId },
+      { revokedAt: expect.any(Date) },
+    );
+  });
+
+  it('does not revoke a refresh-token family owned by another user', async () => {
+    const refreshTokRepo = {
+      findOneBy: jest.fn().mockResolvedValue(null),
+      update: jest.fn(),
+    };
+    const service = new AuthService(
+      {} as never,
+      {} as never,
+      refreshTokRepo as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+
+    await expect(service.logout('user-1', 'refresh-token')).resolves.toEqual({
+      msg: 'Logged out successfully',
+    });
+    expect(refreshTokRepo.update).not.toHaveBeenCalled();
   });
 });

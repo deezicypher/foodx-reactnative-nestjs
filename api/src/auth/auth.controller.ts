@@ -9,6 +9,7 @@ import { CreateUserDto } from '../users/dto/create-user.dto';
 import { ForgotPasswordDTO } from './dto/forgot-password.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { LogoutDto } from './dto/logout.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -32,6 +33,13 @@ export class AuthController {
     @Post('refresh')
     async refresh(@Body('refreshToken') refreshToken:string){
         return this.authService.refresh(refreshToken)
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('logout')
+    @HttpCode(200)
+    async logout(@Body() dto: LogoutDto, @Req() req: any) {
+        return this.authService.logout(req.user.id, dto.refreshToken);
     }
 
     @Post('resend-verification')
