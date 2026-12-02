@@ -15,7 +15,7 @@ const CustomHeader = ({title}:CustomHeaderProps) => {
                 />
             </TouchableOpacity>
                 {title && 
-                    <Text className='text-lg font-quicksand-semibold text-dark-100'>{title}</Text>
+                    <Text className='text-lg font-quicksand-bold text-dark-100'>{title}</Text>
                 }
 
                 <TouchableOpacity onPress={() => router.push('/(tabs)/search')}>

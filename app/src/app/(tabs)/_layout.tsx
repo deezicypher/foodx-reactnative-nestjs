@@ -5,11 +5,17 @@ import { TabBarIconProps } from '../../../type';
 import { images } from '../../../constants';
 import authStore from '@/store/auth.store';
 import cn from 'clsx'
+import { useCartStore } from '@/store/cart.store';
 
-const TabBarIcon = ({focused, icon, title}: TabBarIconProps) => {
+const TabBarIcon = ({focused, icon, title,cartItem}: TabBarIconProps) => {
   return (
-    <View className="flex min-w-20 h-full items-center justify-center gap-1 mt-12">
+    <View className="flex relative min-w-20 h-full items-center justify-center gap-1 mt-12">
       <Image source={icon} className="size-7" resizeMode="contain"  tintColor={focused ? '#FE8C00' : '#5D5F6D'} />
+              {cartItem && cartItem > 0 && (
+            <View className='absolute -top-4 right-3 flex items-center justify-center size-5 bg-primary rounded-full'>
+                <Text className='text-xs font-quicksand-bold text-white'>{cartItem}</Text>
+            </View>
+        )}
       <Text className={cn("text-sm font-bold", focused ? "text-primary": "text-gray-200")}>{title}</Text>
     </View>
   )
@@ -17,6 +23,7 @@ const TabBarIcon = ({focused, icon, title}: TabBarIconProps) => {
 
 const _Layout = () => {
     const {isAuthenticated, isLoading} = useAuthStore();
+    const totalItems = useCartStore((state) => state.getTotalItems());
 
     if(isLoading) return null
     if(!isAuthenticated) return <Redirect href="/signin" />
@@ -65,7 +72,7 @@ const _Layout = () => {
       name="cart"
       options={{
         title: 'Cart',
-        tabBarIcon: ({focused}) => <TabBarIcon title='Cart' icon={images.bag} focused={focused}  />
+        tabBarIcon: ({focused}) => <TabBarIcon title='Cart' icon={images.bag} focused={focused}  cartItem={totalItems} />
       }}
     />
 

@@ -22,6 +22,9 @@ export interface User {
     name: string;
     email: string;
     avatar: string;
+    phone: string | null;
+    address1: string | null;
+    address2: string | null;
 }
 
 export interface CartCustomization {
@@ -56,6 +59,7 @@ interface TabBarIconProps {
     focused: boolean;
     icon: ImageSourcePropType;
     title: string;
+    cartItem?: number;
 }
 
 interface PaymentInfoStripeProps {

@@ -21,6 +21,15 @@ export class User {
 
     @Column({type:"varchar", unique: true, nullable:true})
     pendingEmail: string | null;
+    
+    @Column({type:"varchar", nullable:true})
+    phone: string | null;
+
+    @Column({type:"varchar", nullable:true})
+    address1: string | null;
+    
+    @Column({type:"varchar", nullable:true})
+    address2: string | null;
 
     @OneToMany(() => RefreshToken, token => token.user)
     refreshTokens: RefreshToken[];
