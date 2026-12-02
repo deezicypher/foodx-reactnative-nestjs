@@ -58,7 +58,7 @@ export const updateProfileSchema = z.object({
     address1: z
     .string()
     .optional(),
-    
+
     address2: z
     .string()
     .optional()
@@ -66,3 +66,4 @@ export const updateProfileSchema = z.object({
 
 export type SigninForm = z.infer<typeof signinSchema>;
 export type SignupForm = z.infer<typeof signupSchema>;
+export type UpdateProfileForm = z.infer<typeof updateProfileSchema>;

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import bcrypt from 'bcryptjs'
 import { InjectRepository } from '@nestjs/typeorm';
@@ -20,6 +20,7 @@ import { ResendCooldownException } from './verification.errors';
 import { ForgotPasswordDTO } from './dto/forgot-password.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { IsNull } from 'typeorm';
+import { UpdateProfileDto } from '../users/dto/update-profile.dto';
 
 
 @Injectable()
@@ -138,6 +139,33 @@ export class AuthService {
     async login(user:User){
         const tokens = await this.createTokenPair(user)
         return {user,...tokens}
+    }
+
+    getProfile(userId: string) {
+        return this.userService.findProfile(userId);
+    }
+
+    updateProfile(userId: string, dto: UpdateProfileDto) {
+        return this.userService.updateProfile(userId, dto);
+    }
+
+    async requestEmailChange(userId: string, email: string) {
+        const normalizedEmail = email.trim().toLowerCase();
+        const existingUser = await this.userService.findOneByEmail(normalizedEmail);
+        if (existingUser && existingUser.id !== userId) {
+            throw new ConflictException('Email is already in use');
+        }
+
+        return this.issueChallenge(
+            userId,
+            VerificationPurpose.EMAIL_CHANGE,
+            normalizedEmail,
+        );
+    }
+
+    async verifyEmailChange(userId: string, code: string) {
+        await this.verifyChallenge(userId, VerificationPurpose.EMAIL_CHANGE, code);
+        return this.getProfile(userId);
     }
 
     async refresh(refreshToken:string){

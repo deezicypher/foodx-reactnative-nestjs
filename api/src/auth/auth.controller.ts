@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { LocalAuthGuard } from './local-auth.guard';
 import { AuthService } from './auth.service';
 import { LoginDTO } from './dto/login.dto';
@@ -10,6 +10,9 @@ import { ForgotPasswordDTO } from './dto/forgot-password.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { LogoutDto } from './dto/logout.dto';
+import { UpdateProfileDto } from '../users/dto/update-profile.dto';
+import { ChangeEmailDto } from './dto/change-email.dto';
+import { VerifyEmailChangeDto } from './dto/verify-email-change.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -40,6 +43,24 @@ export class AuthController {
     @HttpCode(200)
     async logout(@Body() dto: LogoutDto, @Req() req: any) {
         return this.authService.logout(req.user.id, dto.refreshToken);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Patch('profile')
+    async updateProfile(@Body() dto: UpdateProfileDto, @Req() req: any) {
+        return this.authService.updateProfile(req.user.id, dto);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('profile/email-change')
+    async requestEmailChange(@Body() dto: ChangeEmailDto, @Req() req: any) {
+        return this.authService.requestEmailChange(req.user.id, dto.email);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('profile/email-change/verify')
+    async verifyEmailChange(@Body() dto: VerifyEmailChangeDto, @Req() req: any) {
+        return this.authService.verifyEmailChange(req.user.id, dto.code);
     }
 
     @Post('resend-verification')
@@ -73,6 +94,6 @@ export class AuthController {
     @UseGuards(JwtAuthGuard)
     @Get('profile')
     async profile(@Req() req:any){
-        return req.user
+        return this.authService.getProfile(req.user.id)
     }
 }

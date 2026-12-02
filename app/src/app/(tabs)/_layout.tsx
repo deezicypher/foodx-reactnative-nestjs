@@ -11,7 +11,7 @@ const TabBarIcon = ({focused, icon, title,cartItem}: TabBarIconProps) => {
   return (
     <View className="flex relative min-w-20 h-full items-center justify-center gap-1 mt-12">
       <Image source={icon} className="size-7" resizeMode="contain"  tintColor={focused ? '#FE8C00' : '#5D5F6D'} />
-              {cartItem && cartItem > 0 && (
+              {cartItem !== undefined && cartItem > 0 && (
             <View className='absolute -top-4 right-3 flex items-center justify-center size-5 bg-primary rounded-full'>
                 <Text className='text-xs font-quicksand-bold text-white'>{cartItem}</Text>
             </View>

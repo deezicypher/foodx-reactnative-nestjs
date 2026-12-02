@@ -1,6 +1,7 @@
-import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -49,6 +50,48 @@ export class UsersService {
       .getOne();
   }
 
+  async findProfile(
+    id: string,
+  ): Promise<Pick<User, 'id' | 'name' | 'email' | 'phone' | 'address1' | 'address2'>> {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        address1: true,
+        address2: true,
+      },
+    });
+
+    if (!user) throw new NotFoundException('User not found');
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address1: user.address1,
+      address2: user.address2,
+    };
+  }
+
+  async updateProfile(id: string, dto: UpdateProfileDto) {
+    const name = dto.name.trim();
+    if (!name) throw new BadRequestException('Name cannot be empty');
+
+    const changes: Partial<Pick<User, 'name' | 'phone' | 'address1' | 'address2'>> = {
+      name,
+    };
+    if (dto.phone !== undefined) changes.phone = dto.phone?.trim() || null;
+    if (dto.address1 !== undefined) changes.address1 = dto.address1?.trim() || null;
+    if (dto.address2 !== undefined) changes.address2 = dto.address2?.trim() || null;
+
+    const updateResult = await this.userRepo.update(id, changes);
+
+    if (!updateResult.affected) throw new NotFoundException('User not found');
+    return this.findProfile(id);
+  }
 
   update(id: number, updateUserDto: UpdateUserDto) {
     return `This action updates a #${id} user`;

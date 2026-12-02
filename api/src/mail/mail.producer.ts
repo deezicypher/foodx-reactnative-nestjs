@@ -15,6 +15,7 @@ export class MailProducer{
         purpose:VerificationPurpose, challengeId:string){
         switch(purpose){
             case VerificationPurpose.REGISTRATION:
+            case VerificationPurpose.EMAIL_CHANGE:
                 return this.queue.add(SEND_VERIFICATION_CODE, {to,name,code,purpose,challengeId})
             case VerificationPurpose.PASSWORD_RESET:
                 return this.queue.add(SEND_FORGOT_PASSWORD_CODE, {to,name,code,purpose,challengeId})
