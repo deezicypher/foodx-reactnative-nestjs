@@ -8,7 +8,6 @@ import { Throttle } from '@nestjs/throttler';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { ForgotPasswordDTO } from './dto/forgot-password.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
-import { JwtAuthGuard } from './jwt-auth.guard';
 import { LogoutDto } from './dto/logout.dto';
 import { UpdateProfileDto } from '../users/dto/update-profile.dto';
 import { ChangeEmailDto } from './dto/change-email.dto';
@@ -36,7 +35,7 @@ export class AuthController {
         return this.authService.register(dto) 
     }
 
-    
+    @Public()
     @Post('refresh')
     async refresh(@Body('refreshToken') refreshToken:string){
         return this.authService.refresh(refreshToken)
