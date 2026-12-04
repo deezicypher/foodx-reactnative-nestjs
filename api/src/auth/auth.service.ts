@@ -446,7 +446,6 @@ export class AuthService {
         try {
             return await this.issueChallenge(savedUser.id,VerificationPurpose.REGISTRATION)
         } catch (err) {
-            if (err instanceof ResendCooldownException) return false; // a code is already on its way
             throw err; 
         }
     }
