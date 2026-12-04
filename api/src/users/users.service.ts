@@ -20,9 +20,9 @@ export class UsersService {
     if(existingUser?.isEmailVerified) throw new ConflictException("User with this email already exists")
     try{
     const pass = await bcrypt.hash(dto.password, 12)
-    const user = existingUser?this.userRepo.save({...existingUser,
+    const user = existingUser? await this.userRepo.save({...existingUser,
       email,
-      name:dto.name, password:pass}):this.userRepo.save(
+      name:dto.name, password:pass}): await this.userRepo.save(
         this.userRepo.create({...dto,email,password:pass})
       )
     return user
@@ -93,9 +93,6 @@ export class UsersService {
     return this.findProfile(id);
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
-  }
 
   remove(id: string) {
     return this.userRepo.delete(id);
