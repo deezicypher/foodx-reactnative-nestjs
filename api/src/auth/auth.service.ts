@@ -458,7 +458,6 @@ export class AuthService {
         try{
         return this.issueChallenge(user.id,VerificationPurpose.REGISTRATION,email)
         } catch (err) {
-             if (err instanceof ResendCooldownException) return false; // a code is already on its way
             throw err; 
         }
     }
@@ -475,7 +474,6 @@ export class AuthService {
             msg: "Email verified successfully"
         }
         } catch (err) {
-             if (err instanceof ResendCooldownException) return false; // a code is already on its way
             throw err; 
         }
     }
@@ -492,7 +490,7 @@ export class AuthService {
         try{
         return await this.issueChallenge(user.id,VerificationPurpose.PASSWORD_RESET,user.email)
         } catch (err) {
-             if (err instanceof ResendCooldownException) return false; // a code is already on its way
+             
             throw err; 
         }
     }
